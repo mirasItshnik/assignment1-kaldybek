@@ -1,5 +1,5 @@
 const { randomUUID } = require("crypto");
-const { readAll, writeAll } = require("./storage");
+const { readAll, writeAll, withSongs } = require("./storage");
 const { sendJson, sendError, parseBody } = require("./utils");
 const { validateSong } = require("./validate");
 
@@ -30,10 +30,7 @@ async function getSongById(req, res, id) {
     sendJson(res, 200, { data: song });
 }
 
-// Serialize file updates so simultaneous POST requests keep both songs.
-let pending = Promise.resolve();
-
-async function createSong(req, res) {
+async function readFields(req, res, partial = false) {
     let body;
     try {
         body = await parseBody(req);
@@ -44,20 +41,62 @@ async function createSong(req, res) {
     if (!body || typeof body !== "object" || Array.isArray(body)) {
         return sendError(res, 400, "Body must be a JSON object");
     }
-    const { fields, details } = validateSong(body);
+    const { fields, details } = validateSong(body, partial);
     if (details.length) return sendError(res, 400, "Validation failed", details);
+    return fields;
+}
 
+async function createSong(req, res) {
+    const fields = await readFields(req, res);
+    if (!fields) return;
     const now = new Date().toISOString();
     const song = { id: randomUUID(), ...fields, createdAt: now, updatedAt: now };
-    const save = pending.then(async () => {
-        const songs = await readAll();
+    await withSongs(async songs => {
         songs.push(song);
         await writeAll(songs);
     });
-    pending = save.catch(() => {}); // Keep the queue usable after a failed write.
-    await save;
     res.setHeader("Location", "/api/songs/" + song.id);
     sendJson(res, 201, { data: song });
 }
 
-module.exports = { getInfo, getSongs, getSongById, createSong };
+function replaceSong(req, res, id) {
+    return updateSong(req, res, id, false);
+}
+
+function patchSong(req, res, id) {
+    return updateSong(req, res, id, true);
+}
+
+async function updateSong(req, res, id, partial) {
+    // Check existence before parsing the body, as required for PUT and PATCH.
+    const current = await readAll();
+    if (!current.some(song => song.id === id)) {
+        return sendError(res, 404, "Song not found");
+    }
+    const fields = await readFields(req, res, partial);
+    if (!fields) return;
+
+    return withSongs(async songs => {
+        // A DELETE may have completed while the body was arriving.
+        const index = songs.findIndex(song => song.id === id);
+        if (index === -1) return sendError(res, 404, "Song not found");
+        const old = songs[index];
+        const base = partial ? old : { id, createdAt: old.createdAt };
+        songs[index] = { ...base, ...fields, updatedAt: new Date().toISOString() };
+        await writeAll(songs);
+        sendJson(res, 200, { data: songs[index] });
+    });
+}
+
+function deleteSong(req, res, id) {
+    return withSongs(async songs => {
+        const index = songs.findIndex(song => song.id === id);
+        if (index === -1) return sendError(res, 404, "Song not found");
+        songs.splice(index, 1);
+        await writeAll(songs);
+        res.writeHead(204);
+        res.end();
+    });
+}
+
+module.exports = { getInfo, getSongs, getSongById, createSong, replaceSong, patchSong, deleteSong };

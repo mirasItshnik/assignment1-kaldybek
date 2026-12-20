@@ -1,10 +1,10 @@
-function validateSong(body) {
+function validateSong(body, partial = false) {
     const details = [];
     const fields = {};
     for (const key of ["title", "artist", "genre"]) {
         const value = body[key];
         if (value === undefined) {
-            if (key !== "genre") details.push(key + " is required");
+            if (!partial && key !== "genre") details.push(key + " is required");
         } else if (typeof value !== "string" || (key !== "genre" && !value.trim())) {
             details.push(key + (key === "genre" ? " must be a string" : " must be a non-empty string"));
         } else {

@@ -1,4 +1,4 @@
-const { getInfo, getSongs, getSongById, createSong } = require("./handlers");
+const { getInfo, getSongs, getSongById, createSong, replaceSong, patchSong, deleteSong } = require("./handlers");
 const { sendError } = require("./utils");
 
 function notAllowed(res, methods) {
@@ -23,7 +23,10 @@ function router(req, res) {
     const match = path.match(/^\/api\/songs\/([^/]+)$/);
     if (match) {
         if (method === "GET") return getSongById(req, res, match[1]);
-        return notAllowed(res, "GET");
+        if (method === "PUT") return replaceSong(req, res, match[1]);
+        if (method === "PATCH") return patchSong(req, res, match[1]);
+        if (method === "DELETE") return deleteSong(req, res, match[1]);
+        return notAllowed(res, "GET, PUT, PATCH, DELETE");
     }
     return sendError(res, 404, "Route not found");
 }
