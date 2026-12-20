@@ -43,5 +43,14 @@
     "durationSec": 250,
     "createdAt": "2026-12-20T10:04:00.000Z",
     "updatedAt": "2026-12-20T10:04:00.000Z"
+  },
+  {
+    "id": "ce8193b8-51f2-466e-becf-1053454e3576",
+    "title": "Lose Yourself",
+    "artist": "Eminem",
+    "genre": "Rap",
+    "durationSec": 326,
+    "createdAt": "2026-12-20T10:42:21.956Z",
+    "updatedAt": "2026-12-20T10:42:21.956Z"
   }
 ]
