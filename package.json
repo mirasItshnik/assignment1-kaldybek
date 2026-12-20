@@ -1,0 +1,13 @@
+{
+  "name": "assignment1-kaldybek",
+  "version": "1.0.0",
+  "description": "Songs REST API",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "author": "Miras Kaldybek",
+  "license": "ISC",
+  "type": "commonjs"
+}
