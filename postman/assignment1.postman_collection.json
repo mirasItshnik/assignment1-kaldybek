@@ -1,0 +1,454 @@
+{
+  "info": {
+    "name": "Assignment 1 - Songs API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "songId",
+      "value": "unset"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 API info",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "http://localhost:3000/",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": []
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const r = pm.response.json();",
+              "pm.test(\"Response checks\", () => {",
+              "    if (!(pm.response.headers.get(\"Content-Type\").toLowerCase() === \"application/json; charset=utf-8\" && r.variant === 7 && r.endpoints.length === 7)) throw Error(\"Unexpected response\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 List songs",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "http://localhost:3000/api/songs",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "api",
+            "songs"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const r = pm.response.json();",
+              "pm.test(\"Response checks\", () => {",
+              "    if (!(pm.response.headers.get(\"Content-Type\").toLowerCase() === \"application/json; charset=utf-8\" && Array.isArray(r.data) && r.count === r.data.length)) throw Error(\"Unexpected response\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Create test song",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "http://localhost:3000/api/songs",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "api",
+            "songs"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Demo\",\n  \"artist\": \"Miras\",\n  \"genre\": \"Pop\",\n  \"durationSec\": 90\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "const r = pm.response.json();",
+              "pm.test(\"Response checks\", () => {",
+              "    if (!(pm.response.headers.get(\"Content-Type\").toLowerCase() === \"application/json; charset=utf-8\" && r.data.id && r.data.title === \"Demo\" && pm.response.headers.get(\"Location\") === \"/api/songs/\" + r.data.id)) throw Error(\"Unexpected response\");",
+              "});",
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"songId\", r.data.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Get by ID",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "http://localhost:3000/api/songs/{{songId}}",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "api",
+            "songs",
+            "{{songId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const r = pm.response.json();",
+              "pm.test(\"Response checks\", () => {",
+              "    if (!(pm.response.headers.get(\"Content-Type\").toLowerCase() === \"application/json; charset=utf-8\" && r.data.id === pm.collectionVariables.get(\"songId\") && r.data.title === \"Demo\")) throw Error(\"Unexpected response\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Replace song",
+      "request": {
+        "method": "PUT",
+        "url": {
+          "raw": "http://localhost:3000/api/songs/{{songId}}",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "api",
+            "songs",
+            "{{songId}}"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Demo 2\",\n  \"artist\": \"Miras\",\n  \"durationSec\": 120\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const r = pm.response.json();",
+              "pm.test(\"Response checks\", () => {",
+              "    if (!(pm.response.headers.get(\"Content-Type\").toLowerCase() === \"application/json; charset=utf-8\" && r.data.title === \"Demo 2\" && r.data.genre === undefined)) throw Error(\"Unexpected response\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Change duration",
+      "request": {
+        "method": "PATCH",
+        "url": {
+          "raw": "http://localhost:3000/api/songs/{{songId}}",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "api",
+            "songs",
+            "{{songId}}"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"durationSec\": 150\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const r = pm.response.json();",
+              "pm.test(\"Response checks\", () => {",
+              "    if (!(pm.response.headers.get(\"Content-Type\").toLowerCase() === \"application/json; charset=utf-8\" && r.data.durationSec === 150 && r.data.title === \"Demo 2\")) throw Error(\"Unexpected response\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Delete test song",
+      "request": {
+        "method": "DELETE",
+        "url": {
+          "raw": "http://localhost:3000/api/songs/{{songId}}",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "api",
+            "songs",
+            "{{songId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));",
+              "pm.test(\"Response checks\", () => {",
+              "    if (!(pm.response.text() === \"\")) throw Error(\"Unexpected response\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Invalid JSON",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "http://localhost:3000/api/songs",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "api",
+            "songs"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\": }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "const r = pm.response.json();",
+              "pm.test(\"Response checks\", () => {",
+              "    if (!(pm.response.headers.get(\"Content-Type\").toLowerCase() === \"application/json; charset=utf-8\" && r.error.status === 400 && r.error.message === \"Invalid JSON\")) throw Error(\"Unexpected response\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Validation errors",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "http://localhost:3000/api/songs",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "api",
+            "songs"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"\",\n  \"genre\": 7,\n  \"durationSec\": -1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "const r = pm.response.json();",
+              "pm.test(\"Response checks\", () => {",
+              "    if (!(pm.response.headers.get(\"Content-Type\").toLowerCase() === \"application/json; charset=utf-8\" && r.error.status === 400 && r.error.details.length === 4)) throw Error(\"Unexpected response\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Deleted song",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "http://localhost:3000/api/songs/{{songId}}",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "api",
+            "songs",
+            "{{songId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+              "const r = pm.response.json();",
+              "pm.test(\"Response checks\", () => {",
+              "    if (!(pm.response.headers.get(\"Content-Type\").toLowerCase() === \"application/json; charset=utf-8\" && r.error.status === 404 && r.error.message === \"Song not found\")) throw Error(\"Unexpected response\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 Unsupported method",
+      "request": {
+        "method": "DELETE",
+        "url": {
+          "raw": "http://localhost:3000/api/songs",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "api",
+            "songs"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 405\", () => pm.response.to.have.status(405));",
+              "const r = pm.response.json();",
+              "pm.test(\"Response checks\", () => {",
+              "    if (!(pm.response.headers.get(\"Content-Type\").toLowerCase() === \"application/json; charset=utf-8\" && r.error.status === 405 && pm.response.headers.get(\"Allow\") === \"GET, POST\")) throw Error(\"Unexpected response\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
