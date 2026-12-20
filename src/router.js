@@ -1,4 +1,4 @@
-const { getInfo } = require("./handlers");
+const { getInfo, getSongs } = require("./handlers");
 const { sendJson } = require("./utils");
 
 function router(req, res) {
@@ -12,13 +12,35 @@ function router(req, res) {
         }
 
         res.setHeader("Allow", "GET");
+
         return sendJson(res, 405, {
-            error: "Method not allowed"
+            error: {
+                status: 405,
+                message: "Method not allowed"
+            }
+        });
+    }
+
+    if (path === "/api/songs") {
+        if (method === "GET") {
+            return getSongs(req, res, url);
+        }
+
+        res.setHeader("Allow", "GET");
+
+        return sendJson(res, 405, {
+            error: {
+                status: 405,
+                message: "Method not allowed"
+            }
         });
     }
 
     return sendJson(res, 404, {
-        error: "Route not found"
+        error: {
+            status: 404,
+            message: "Route not found"
+        }
     });
 }
 

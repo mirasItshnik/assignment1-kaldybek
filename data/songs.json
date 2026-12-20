@@ -1,1 +1,47 @@
-[]
+[
+  {
+    "id": "a1b2c3d4-1234-4567-8901-abcdef123456",
+    "title": "Blinding Lights",
+    "artist": "The Weeknd",
+    "genre": "Pop",
+    "durationSec": 200,
+    "createdAt": "2026-12-20T10:00:00.000Z",
+    "updatedAt": "2026-12-20T10:00:00.000Z"
+  },
+  {
+    "id": "b2c3d4e5-2345-4678-9012-bcdef1234567",
+    "title": "Starboy",
+    "artist": "The Weeknd",
+    "genre": "R&B",
+    "durationSec": 230,
+    "createdAt": "2026-12-20T10:01:00.000Z",
+    "updatedAt": "2026-12-20T10:01:00.000Z"
+  },
+  {
+    "id": "c3d4e5f6-3456-4789-8012-cdef12345678",
+    "title": "Believer",
+    "artist": "Imagine Dragons",
+    "genre": "Rock",
+    "durationSec": 204,
+    "createdAt": "2026-12-20T10:02:00.000Z",
+    "updatedAt": "2026-12-20T10:02:00.000Z"
+  },
+  {
+    "id": "d4e5f6a7-4567-4890-9123-def123456789",
+    "title": "Shape of You",
+    "artist": "Ed Sheeran",
+    "genre": "Pop",
+    "durationSec": 233,
+    "createdAt": "2026-12-20T10:03:00.000Z",
+    "updatedAt": "2026-12-20T10:03:00.000Z"
+  },
+  {
+    "id": "e5f6a7b8-5678-4901-8234-ef1234567890",
+    "title": "Mockingbird",
+    "artist": "Eminem",
+    "genre": "Rap",
+    "durationSec": 250,
+    "createdAt": "2026-12-20T10:04:00.000Z",
+    "updatedAt": "2026-12-20T10:04:00.000Z"
+  }
+]
